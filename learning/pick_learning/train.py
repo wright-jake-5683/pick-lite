@@ -86,7 +86,7 @@ def main(cfg):
             state = {'model': model.state_dict(), 'optimizer': optimizer.state_dict()}
             state |= {'epoch': epoch, 'step': step, 'best': max(best, precision + recall), 'width': cfg.width}
             torch.save(state, folder / 'last.pt')
-            if precision + recall > best:
+            if precision + recall >= best:
                 best = precision + recall
                 torch.save(state, folder / 'best.pt')
 
