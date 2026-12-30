@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: ./setup/ubuntu.sh ros-base
-      - run: source /opt/ros/jazzy/setup.bash && ./setup/check.sh
+      - run: source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/check.sh
         shell: bash
 
   mac:
@@ -25,7 +25,7 @@ jobs:
         with:
           pixi-version: v0.87.0
           locked: true
-      - run: pixi run ./setup/check.sh
+      - run: pixi run ./setup/tell.sh ./setup/check.sh
 
   windows:
     runs-on: windows-2025
@@ -43,6 +43,6 @@ jobs:
           wsl-version: 2
       - run: uname -r && cat /proc/version && cp -r . ~/pick-lite    # onto the Linux side of the disk
       - run: cd ~/pick-lite && ./setup/ubuntu.sh ros-base
-      - run: cd ~/pick-lite && source /opt/ros/jazzy/setup.bash && ./setup/check.sh
+      - run: cd ~/pick-lite && source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/check.sh
       - name: Can this kernel do CAN?
         run: zcat /proc/config.gz | grep -E 'CONFIG_(CAN|CAN_VCAN|USBIP_VHCI_HCD)[= ]' || true
