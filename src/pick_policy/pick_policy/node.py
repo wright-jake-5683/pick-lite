@@ -1,0 +1,42 @@
+"""Listens to /parts and publishes the next target for the gripper on /arm/command."""
+import rclpy
+from geometry_msgs.msg import PoseStamped
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+from pick_interfaces.msg import Parts
+from pick_policy.choose import choose
+
+
+class Policy(Node):
+    def __init__(self):
+        super().__init__('pick_policy')
+        self.declare_parameter('min_score', 0.7)
+        self.pub = self.create_publisher(PoseStamped, 'arm/command', 10)
+        self.create_subscription(Parts, 'parts', self.on_parts, 10)
+
+    def on_parts(self, msg):
+        target = choose([(p.x, p.y, p.score) for p in msg.parts], self.get_parameter('min_score').value)
+        if target is None:
+            self.get_logger().warning('nothing to pick', throttle_duration_sec=5.0)
+            return
+        out = PoseStamped(header=msg.header)
+        out.pose.position.x, out.pose.position.y, out.pose.position.z = target[0], target[1], 0.05
+        out.pose.orientation.x, out.pose.orientation.w = 1.0, 0.0    # gripper points down
+        self.pub.publish(out)
+
+
+def main():
+    rclpy.init()
+    node = Policy()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

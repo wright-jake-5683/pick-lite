@@ -1,0 +1,13 @@
+wrist_camera:
+  ros__parameters:
+    rate: 10.0
+    seed: 1
+part_detector:
+  ros__parameters:
+    threshold: 120
+pick_policy:
+  ros__parameters:
+    min_score: 0.7
+arm_driver:
+  ros__parameters:
+    max_speed: 0.10

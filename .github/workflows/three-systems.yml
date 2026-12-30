@@ -1,0 +1,48 @@
+name: Three systems
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./setup/ubuntu.sh ros-base
+      - run: source /opt/ros/jazzy/setup.bash && ./setup/check.sh
+        shell: bash
+
+  mac:
+    runs-on: macos-15    # Apple chip
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          pixi-version: v0.87.0
+          locked: true
+      - run: pixi run ./setup/check.sh
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: wsl-bash {0}
+    steps:
+      - run: git config --global core.autocrlf input    # keeps Linux line ends in the scripts
+        shell: pwsh
+      - uses: actions/checkout@v7
+      - uses: Vampire/setup-wsl@v7
+        with:
+          distribution: Ubuntu-24.04
+          wsl-version: 2
+      - run: uname -r && cat /proc/version && cp -r . ~/pick-lite    # onto the Linux side of the disk
+      - run: cd ~/pick-lite && ./setup/ubuntu.sh ros-base
+      - run: cd ~/pick-lite && source /opt/ros/jazzy/setup.bash && ./setup/check.sh
+      - name: Can this kernel do CAN?
+        run: zcat /proc/config.gz | grep -E 'CONFIG_(CAN|CAN_VCAN|USBIP_VHCI_HCD)[= ]' || true

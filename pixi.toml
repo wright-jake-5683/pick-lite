@@ -1,0 +1,24 @@
+# pick-lite on a Mac, or on any computer without apt: Pixi fetches ROS 2 and everything else into this folder
+[workspace]
+name = "pick-lite"
+channels = ["https://prefix.dev/robostack-jazzy", "https://prefix.dev/conda-forge"]
+platforms = ["linux-64", "linux-aarch64", { name = "mac", subdir = "osx-arm64", macos = "14.0" }]
+
+[dependencies]
+ros-jazzy-ros-base = "*"
+ros-jazzy-cv-bridge = "*"
+ros-jazzy-launch-testing-ament-cmake = "*"
+colcon-common-extensions = "*"
+compilers = "*"
+cmake = "*"
+ninja = "*"
+pkg-config = "*"
+pytest = "*"
+setuptools = "<80"    # newer ones have dropped what colcon --symlink-install needs
+
+[tasks]
+build = "colcon build --symlink-install"
+test = "colcon test && colcon test-result --verbose"
+
+[activation]
+env = { ROS_AUTOMATIC_DISCOVERY_RANGE = "LOCALHOST" }
