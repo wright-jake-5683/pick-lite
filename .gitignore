@@ -10,3 +10,7 @@ runs/
 !src/part_detector/test/detector.onnx
 data/
 outputs/
+
+harness/cases*/
+harness/logs/
+harness/runs/

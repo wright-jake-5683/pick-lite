@@ -1,0 +1,22 @@
+[project]
+name = "pick-harness"
+version = "0.1.0"
+description = "A small program around a language model that looks for faults in pick-lite's recordings"
+requires-python = "==3.12.*"
+dependencies = [
+  "anthropic>=2.25",      # a hosted model
+  "openai>=3.76",         # local models: Ollama and vLLM speak the same language
+  "mcp>=2.4",             # tools as a server
+  "pydantic>=2.14",       # checks what the model asks for
+  "inspect-ai>=0.3.299",  # twenty tasks, several runs each, one score
+  "mlflow-tracing>=3.19", # records every step
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

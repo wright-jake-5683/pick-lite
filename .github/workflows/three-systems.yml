@@ -17,6 +17,8 @@ jobs:
       - run: ./setup/ubuntu.sh ros-base
       - run: source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/check.sh
         shell: bash
+      - run: pipx install uv && ./setup/tell.sh ./harness/check.sh sandbox && grep -E '^(all|reads|reaches|writes|knows)' /tmp/output.txt | while read -r l; do echo "::notice::$l"; done
+        shell: bash
       - run: ./setup/simulation.sh && source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/sim.sh
         shell: bash
 
@@ -31,6 +33,7 @@ jobs:
           locked: true
           environments: default sim
       - run: pixi run ./setup/tell.sh ./setup/check.sh
+      - run: brew install uv && ./setup/tell.sh ./harness/check.sh
       - run: pixi run -e sim ./setup/tell.sh ./setup/sim.sh sort
       - run: pixi run -e sim ./setup/tell.sh ./setup/sim.sh pick
         if: success() || failure()
