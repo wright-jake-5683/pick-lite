@@ -22,7 +22,7 @@ CASES = Path(__file__).parent / os.environ.get('PICK_CASES', 'cases')
 @solver
 def looks(helper):
     async def solve(state, generate):
-        async with robot() as (tools, run_tool):
+        async with robot(state.input_text) as (tools, run_tool):
             if helper == 'rule':
                 report, more = await by_rule(state.input_text, run_tool), {'ended': 'reported', 'steps': 0}
             else:

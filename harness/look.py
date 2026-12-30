@@ -40,7 +40,7 @@ async def main():
         show(event)
 
     limits = Limits(steps=a.steps, dollars=a.dollars)
-    async with robot() as (tools, run_tool):
+    async with robot(a.recording) as (tools, run_tool):
         with traced(pick(a.model), run_tool, a.recording) if a.trace else nullcontext((pick(a.model), run_tool)) as x:
             result = await look_into(a.recording, x[0], tools, x[1], limits, ask_person, write)
     if a.log:
