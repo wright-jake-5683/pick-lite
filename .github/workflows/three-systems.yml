@@ -43,6 +43,6 @@ jobs:
           wsl-version: 2
       - run: uname -r && cat /proc/version && cp -r . ~/pick-lite    # onto the Linux side of the disk
       - run: cd ~/pick-lite && ./setup/ubuntu.sh ros-base
-      - run: cd ~/pick-lite && source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/check.sh
+      - run: set +u && cd ~/pick-lite && source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/check.sh
       - name: Can this kernel do CAN?
         run: zcat /proc/config.gz | grep -E 'CONFIG_(CAN|CAN_VCAN|USBIP_VHCI_HCD)[= ]' || true
