@@ -1,0 +1,26 @@
+{
+  "name": "pick-lite",
+  "build": {"dockerfile": "Dockerfile"},
+  "remoteUser": "ubuntu",
+  "containerEnv": {"ROS_AUTOMATIC_DISCOVERY_RANGE": "LOCALHOST"},
+
+  // a small desktop in the browser at port 6080, for RViz and rqt on every system
+  "features": {"ghcr.io/devcontainers/features/desktop-lite:1": {}},
+  "forwardPorts": [6080],
+  "runArgs": ["--shm-size=1g"],
+
+  "postCreateCommand": "sudo apt-get update && rosdep update && rosdep install --from-paths src --ignore-src -y",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "ms-vscode.cpptools",
+        "Ranch-Hand-Robotics.rde-ros-2",
+        "redhat.vscode-yaml",
+        "redhat.vscode-xml"
+      ]
+    }
+  }
+}

@@ -3,7 +3,7 @@
 import platform
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
@@ -32,6 +32,8 @@ def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument('window', default_value='true', description='false: without the 3D window'),
+            # Gazebo's programs find each other over the network. Macs often block that, but not to themselves
+            *([SetEnvironmentVariable('GZ_IP', '127.0.0.1')] if MAC else []),
             gazebo('-r -s ' if MAC else '-r ', IfCondition(window)),
             gazebo('-r -s ' if MAC else '-r -s --headless-rendering ', UnlessCondition(window)),
             Node(

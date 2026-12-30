@@ -34,7 +34,7 @@ class MujocoTable(SimDriver):
         return response
 
     def take_picture(self):
-        msg = self.bridge.cv2_to_imgmsg(self.table.picture(), 'bgr8')
+        msg = self.bridge.cv2_to_imgmsg(self.table.picture(), 'mono8')
         msg.header.stamp, msg.header.frame_id = (self.get_clock().now().to_msg(), 'wrist_camera')
         self.images.publish(msg)
 

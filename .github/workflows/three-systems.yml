@@ -55,3 +55,32 @@ jobs:
       - run: set +u && cd ~/pick-lite && ./setup/simulation.sh && source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/sim.sh
       - name: Can this kernel do CAN?
         run: zcat /proc/config.gz | grep -E 'CONFIG_(CAN|CAN_VCAN|USBIP_VHCI_HCD)[= ]' || true
+
+  container:    # the workspace from .devcontainer, opened without VS Code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: npx --yes @devcontainers/cli@0.93.0 up --workspace-folder .
+      - run: ./setup/tell.sh npx --yes @devcontainers/cli@0.93.0 exec --workspace-folder . bash -ic './setup/check.sh && id -un && ls -ld build && curl -sI localhost:6080 | head -1'
+      - run: ls -ld build && rm -r build    # belongs to us, not to root
+
+  learning:    # the training project, without ROS, directly on each system
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: learning
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - run: uv sync --locked --extra cpu
+      - run: ../setup/tell.sh uv run --extra cpu pytest -q
+      - run: ../setup/tell.sh uv run --extra cpu python -m pick_learning.train overfit=true epochs=40 batch=8 workers=0
+      - run: ../setup/tell.sh uv run --extra cpu python -m pick_learning.train name=trial pictures=64 epochs=2 hydra.run.dir=runs/trial
+      - run: ../setup/tell.sh uv run --extra cpu python -m pick_learning.export runs/trial/best.pt

@@ -19,8 +19,8 @@ def to_pixel(x, y):
 
 
 def draw(parts, rng):
-    picture = np.full((HEIGHT, WIDTH, 3), (52, 48, 46), np.uint8)
+    picture = np.full((HEIGHT, WIDTH), 48, np.uint8)  # gray: a third of the size of color
     for x, y in parts:
-        cv2.circle(picture, to_pixel(x, y), 14, (190, 200, 205), -1)
+        cv2.circle(picture, to_pixel(x, y), 14, 200, -1)
     noise = rng.normal(0, 4, picture.shape)
     return np.clip(picture + noise, 0, 255).astype(np.uint8)

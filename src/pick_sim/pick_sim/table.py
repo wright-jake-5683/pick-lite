@@ -9,7 +9,8 @@ if platform.system() == 'Linux':
     os.environ.setdefault('MUJOCO_GL', 'egl')  # draws without a window, also over SSH
 import mujoco  # noqa: E402
 
-from pick_sim.kinematics import to_joints
+from pick_sim.kinematics import to_joints  # noqa: E402
+from wrist_camera import scene  # noqa: E402
 
 MOTORS, SUCTION = slice(0, 4), 4
 
@@ -21,7 +22,7 @@ class Table:
         self.parts = [i for i in range(self.model.nbody) if self.model.body(i).name.startswith('part')]
         self.data.qpos[MOTORS] = self.data.ctrl[MOTORS] = to_joints(*start)
         self.scatter(np.random.default_rng(seed))
-        self.renderer = None
+        self.renderer, self.painted, self.rng = None, False, np.random.default_rng(seed)
 
     def scatter(self, rng):
         """New places for the parts, at least 5 cm apart."""
@@ -54,8 +55,14 @@ class Table:
         return sum(abs(x - 0.35) < 0.09 and abs(y - 0.26) < 0.045 for x, y, _ in self.part_places())
 
     def picture(self, camera='wrist', width=640, height=480):
-        """What the camera sees, with the colors in OpenCV's order."""
-        if self.renderer is None:
-            self.renderer = mujoco.Renderer(self.model, height, width)
+        """What the camera sees, in gray."""
+        if self.renderer is None and not self.painted:
+            try:
+                self.renderer = mujoco.Renderer(self.model, height, width)
+            except Exception as why:  # each system has its own kind of error here
+                print(f'No 3D pictures on this computer ({why}), so the parts are painted instead.', flush=True)
+                self.painted = True
+        if self.painted:
+            return scene.draw([(x, y) for x, y, _ in self.part_places()], self.rng)
         self.renderer.update_scene(self.data, camera)
-        return self.renderer.render()[..., ::-1].copy()
+        return (self.renderer.render() @ (0.299, 0.587, 0.114)).astype(np.uint8)

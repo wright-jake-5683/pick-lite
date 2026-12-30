@@ -12,5 +12,6 @@ for job in ${*:-sort pick}; do
   echo "== $job"
   python3 src/bringup/test/sim/watch.py "$job" "${LIMIT:-90}" || { result=1; tail -30 "$log" | cut -c1-200; }
   kill -INT $started; wait $started
+  pkill -f 'gz sim.*pick_sim/worlds/table.sdf'  # Gazebo's server likes to stay behind
 done
 exit $result

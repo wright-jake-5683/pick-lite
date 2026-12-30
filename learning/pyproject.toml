@@ -1,0 +1,41 @@
+[project]
+name = "pick-learning"
+version = "0.1.0"
+description = "Trains the small detector of pick-lite. Its own environment, without ROS."
+requires-python = "==3.12.*"      # Hydra 1.3 doesn't run on 3.14 yet
+dependencies = [
+  "hydra-core>=1.3",
+  "numpy>=2",
+  "onnx>=1.20",
+  "onnxscript>=0.5",
+  "opencv-python-headless>=4.10",
+  "tensorboard>=2.20",
+  "torch==2.14.1",
+]
+
+[project.optional-dependencies]
+cpu = ["torch==2.14.1"]     # no graphics card, or a Mac: its GPU is included there
+cu130 = ["torch==2.14.1"]   # an NVIDIA card
+
+[dependency-groups]
+dev = ["ipykernel", "matplotlib", "pytest"]
+
+[tool.uv]
+conflicts = [[{extra = "cpu"}, {extra = "cu130"}]]
+
+# Where PyTorch comes from: one address for each kind of card. On a Mac, PyPI has the right one.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+  {index = "pytorch-cpu", extra = "cpu", marker = "sys_platform == 'linux'"},
+  {index = "pytorch-cu130", extra = "cu130", marker = "sys_platform == 'linux'"},
+]

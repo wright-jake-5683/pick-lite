@@ -23,7 +23,7 @@ class Camera(Node):
         self.get_logger().info(f'{len(self.parts)} parts on the table, {rate:g} pictures per second')
 
     def take_picture(self):
-        msg = self.bridge.cv2_to_imgmsg(scene.draw(self.parts, self.rng), 'bgr8')
+        msg = self.bridge.cv2_to_imgmsg(scene.draw(self.parts, self.rng), 'mono8')
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = 'wrist_camera'
         self.pub.publish(msg)

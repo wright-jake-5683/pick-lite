@@ -1,0 +1,18 @@
+# All the settings of a run. Change one on the command line: python -m pick_learning.train lr=0.001
+name: detector
+seed: 1
+device: auto        # auto, cpu, cuda or mps
+pictures: 2000      # drawn on the spot
+epochs: 6
+batch: 32
+lr: 0.003
+width: 16           # channels in the first layer
+workers: 2
+overfit: false      # true: only one batch, again and again. The first test of any training
+resume: null        # path of a checkpoint to continue from
+
+hydra:
+  run:
+    dir: runs/${name}/${now:%Y-%m-%d_%H-%M-%S}
+  job:
+    chdir: false
