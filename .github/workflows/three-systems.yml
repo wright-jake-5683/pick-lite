@@ -17,7 +17,7 @@ jobs:
       - run: ./setup/ubuntu.sh ros-base
       - run: source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/check.sh
         shell: bash
-      - run: pipx install uv && ./setup/tell.sh ./harness/check.sh sandbox && grep -E '^(all|reads|reaches|writes|knows)' /tmp/output.txt | while read -r l; do echo "::notice::$l"; done
+      - run: pipx install uv && ./setup/tell.sh ./harness/check.sh sandbox && grep -E '^(all|reads|reaches|writes)' /tmp/output.txt | while read -r l; do echo "::notice::$l"; done
         shell: bash
       - run: ./setup/simulation.sh && source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/sim.sh
         shell: bash

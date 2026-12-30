@@ -89,6 +89,7 @@ class Local:
         reply = await self.client.chat.completions.create(
             model=self.name,
             messages=self.messages,
+            max_tokens=2000,  # a small model sometimes finds no end
             **self.more,
             tools=[
                 {

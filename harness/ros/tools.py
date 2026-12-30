@@ -46,11 +46,19 @@ def _read(recording, only=None):
             yield topic, (when - start) / 1e9, deserialize_message(raw, get_message(types[topic]))
 
 
+def _age(message, t):
+    """How old a message was when it arrived, or None if it has no time stamp."""
+    if not hasattr(message, 'header'):
+        return None
+    return t - message.header.stamp.sec - message.header.stamp.nanosec / 1e9
+
+
 def list_topics(recording: str) -> str:
     """Lists the topics of a recording: how many messages, first and last one in seconds, what's unusual. Start here."""
-    seen = {}
-    for topic, t, _ in _read(recording):
+    seen, ages = {}, {}
+    for topic, t, message in _read(recording):
         seen.setdefault(topic, []).append(t)
+        ages.setdefault(topic, []).append(_age(message, t))
     end = max(times[-1] for times in seen.values())
     lines = [f'The recording is {end:.1f} s long.', f'{"topic":<14}{"messages":>9}{"first":>8}{"last":>8}']
     for topic in MAY_READ:
@@ -64,6 +72,9 @@ def list_topics(recording: str) -> str:
             line += f'  SILENT for the last {end - times[-1]:.1f} s'
         elif topic != '/rosout' and gap > 1:
             line += f'  has a gap of {gap:.1f} s'
+        late = [(t, age) for t, age in zip(times, ages[topic], strict=True) if age and age > 0.1]
+        if late:
+            line += f'  OLD: from {late[0][0]:.1f} s on, messages are {late[-1][1]:.2f} s old when they arrive'
         lines.append(line)
     return '\n'.join(lines)
 
@@ -77,25 +88,20 @@ def read_messages(recording: str, topic: str, start: float = 0.0, count: int = 5
     picked = [found[round(i * (len(found) - 1) / max(count - 1, 1))] for i in range(count)]
     lines = []
     for t, message in picked:
-        content = _short(message_to_ordereddict(message))
-        header = content.pop('header', None)
-        age = ''
-        if header:
-            stamp = message.header.stamp
-            age = f' (stamped {t - (stamp.sec + stamp.nanosec / 1e9):.2f} s earlier)'
-        lines.append(f'{t:.2f} s{age}: {json.dumps(content)}')
+        content, age = _short(message_to_ordereddict(message)), _age(message, t)
+        content.pop('header', None)
+        lines.append(f'{t:.2f} s{"" if age is None else f" (stamped {age:.2f} s earlier)"}: {json.dumps(content)}')
     return _cut('\n'.join(lines))
 
 
 def search_log(recording: str, words: str = '') -> str:
-    """Shows what the nodes wrote to the log, with time and level. `words` limits it to lines that contain them."""
+    """Shows what the nodes wrote to the log, with time and level. Without `words`, all of it. Usually it's short."""
     levels = {10: 'DEBUG', 20: 'INFO', 30: 'WARN', 40: 'ERROR', 50: 'FATAL'}
-    lines = [
-        f'{t:.2f} s {levels.get(m.level, m.level)} {m.name}: {m.msg}'
-        for _, t, m in _read(recording, '/rosout')
-        if words.lower() in f'{m.name} {m.msg}'.lower()
-    ]
-    return _cut('\n'.join(lines)) or f'Nothing in the log contains "{words}".'
+    lines = [f'{t:.2f} s {levels.get(m.level, m.level)} {m.name}: {m.msg}' for _, t, m in _read(recording, '/rosout')]
+    hits = [line for line in lines if words.lower() in line.lower()]
+    if hits:
+        return _cut('\n'.join(hits))
+    return _cut(f'Nothing contains "{words}". The whole log:\n' + '\n'.join(lines))
 
 
 def look_live(topic: str, seconds: float = 2.0) -> str:

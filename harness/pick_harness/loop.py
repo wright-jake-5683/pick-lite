@@ -1,5 +1,6 @@
 """The loop: ask the model, run the tools it wants, give back the results, and stop in time."""
 
+import asyncio
 import json
 import time
 from dataclasses import dataclass, field
@@ -54,7 +55,11 @@ async def look_into(recording, model, tools, run_tool, limits=None, approve=nobo
         if result.ended:
             break
 
-        answer = await model.ask([*tools, TOOL])
+        try:  # the time that's left also applies while we're waiting
+            answer = await asyncio.wait_for(model.ask([*tools, TOOL]), limits.seconds - result.seconds)
+        except TimeoutError:
+            result.ended = 'too much time'
+            break
         result.steps += 1
         result.tokens += answer.tokens_in + answer.tokens_out
         result.dollars += answer.dollars
@@ -88,6 +93,8 @@ async def look_into(recording, model, tools, run_tool, limits=None, approve=nobo
                 text, bad = 'A person has said no to this.', True
             else:
                 text, bad = await run_tool(call.name, call.arguments)
+                if asked[key] > 1:
+                    text += '\n(You have asked exactly this before. Look somewhere else, or call report.)'
             write({'what': 'tool', 'name': call.name, 'arguments': call.arguments, 'text': text, 'bad': bad})
             results.append((call, text, bad))
         if result.ended:

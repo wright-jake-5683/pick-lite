@@ -34,7 +34,7 @@ def to_heat(centers):
     heat = np.zeros((HEIGHT // STEP, WIDTH // STEP), np.float32)
     for cu, cv in centers:
         heat = np.maximum(heat, np.exp(-((u - cu) ** 2 + (v - cv) ** 2) / (2 * 8.0**2)))
-    return heat
+    return heat.astype(np.float32)  # Apple's MPS doesn't know float64
 
 
 class Tables(Dataset):

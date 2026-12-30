@@ -56,6 +56,12 @@ def test_steps_and_money_are_limited():
     assert run(answers(*many, dollars=0.10))[0].ended == 'too much money'
 
 
+def test_an_answer_that_never_comes():
+    model = answers(('list_topics', {}))
+    model.ask = lambda tools: asyncio.sleep(60)
+    assert run(model, Limits(seconds=0.05))[0].ended == 'too much time'
+
+
 def test_acting_needs_a_yes():
     calls = ('stop_arm', {'reason': 'x'}), ('report', GOOD)
     assert run(answers(*calls))[1] == []
