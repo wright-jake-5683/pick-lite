@@ -1,4 +1,5 @@
 """Listens to /wrist/image and publishes what lies on the table on /parts."""
+
 import rclpy
 from cv_bridge import CvBridge
 from rclpy.executors import ExternalShutdownException
@@ -21,7 +22,7 @@ class Detector(Node):
     def on_image(self, msg):
         picture = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
         out = Parts()
-        out.header.stamp = msg.header.stamp    # the time of the picture, not of the calculation
+        out.header.stamp = msg.header.stamp  # the time of the picture, not of the calculation
         out.header.frame_id = 'base'
         for u, v, score in find_parts(picture, self.get_parameter('threshold').value):
             x, y = to_meters(u, v)
@@ -38,7 +39,7 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     except Exception:
-        if rclpy.ok():    # while ROS shuts down, a last message may fail; that's no fault
+        if rclpy.ok():  # while ROS shuts down, a last message may fail; that's no fault
             raise
     finally:
         node.destroy_node()

@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "colcon build",
+      "group": {"kind": "build", "isDefault": true},
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "build one package",
+      "type": "shell",
+      "command": "colcon build --packages-select ${input:package}",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "test",
+      "type": "shell",
+      "command": "colcon test && colcon test-result --verbose",
+      "group": {"kind": "test", "isDefault": true},
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "package",
+      "type": "pickString",
+      "description": "Which package?",
+      "options": ["part_detector", "wrist_camera", "pick_policy", "arm_driver", "pick_interfaces", "bringup"]
+    }
+  ]
+}

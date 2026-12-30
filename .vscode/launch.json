@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "detector (Python)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/install/part_detector/lib/part_detector/detector",
+      "args": ["--ros-args", "-p", "threshold:=120"],
+      "justMyCode": true
+    },
+    {
+      "name": "driver (C++, Ubuntu and WSL2)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/install/arm_driver/lib/arm_driver/driver",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "preLaunchTask": "build"
+    },
+    {
+      "name": "driver (C++, Mac)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/install/arm_driver/lib/arm_driver/driver",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "build"
+    }
+  ]
+}

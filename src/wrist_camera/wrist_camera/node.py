@@ -1,4 +1,5 @@
 """Publishes a picture of the pretend table on /wrist/image."""
+
 import numpy as np
 import rclpy
 from cv_bridge import CvBridge
@@ -36,7 +37,7 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     except Exception:
-        if rclpy.ok():    # while ROS shuts down, a last message may fail; that's no fault
+        if rclpy.ok():  # while ROS shuts down, a last message may fail; that's no fault
             raise
     finally:
         node.destroy_node()

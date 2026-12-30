@@ -4,3 +4,4 @@ log/
 .pixi/
 __pycache__/
 .env
+.venv/

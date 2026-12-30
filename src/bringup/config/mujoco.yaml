@@ -1,0 +1,11 @@
+table_sim:
+  ros__parameters:
+    rate: 10.0
+    seed: 1
+    max_speed: 0.25
+part_detector:
+  ros__parameters:
+    threshold: 120
+sorter:
+  ros__parameters:
+    min_score: 0.7

@@ -9,6 +9,6 @@ if command -v apt-get >/dev/null && [ -z "${CONDA_PREFIX:-}" ]; then
   rosdep update
   rosdep install --from-paths src --ignore-src -y
 fi
-colcon build --symlink-install
+colcon build
 colcon test
 colcon test-result --verbose

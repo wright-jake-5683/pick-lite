@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+
 #include "arm_driver/motion.hpp"
 
 using arm_driver::Point;

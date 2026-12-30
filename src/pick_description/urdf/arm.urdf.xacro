@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<!-- The small arm of pick-lite. Lengths in meters, masses in kilograms. Every joint at 0: the arm stands straight up. -->
+<robot name="pick_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="sim" default="false"/>
+  <xacro:property name="shoulder_height" value="0.20"/>
+  <xacro:property name="arm_length" value="0.38"/>   <!-- upper arm and forearm are the same -->
+  <xacro:property name="tool_length" value="0.12"/>
+
+  <material name="dark"><color rgba="0.13 0.14 0.17 1"/></material>
+  <material name="accent"><color rgba="0.28 0.15 0.08 1"/></material>
+
+  <!-- A round rod along z: looks, collides and weighs the same -->
+  <xacro:macro name="rod" params="name length radius mass material">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 ${length / 2}"/>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${length / 2}"/>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${length / 2}"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass * (3 * radius**2 + length**2) / 12}" iyy="${mass * (3 * radius**2 + length**2) / 12}"
+                 izz="${mass * radius**2 / 2}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="hinge" params="name parent child z axis lower upper">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="0 0 ${z}"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${lower}" upper="${upper}" effort="40" velocity="2.0"/>
+      <dynamics damping="0.5"/>
+    </joint>
+  </xacro:macro>
+
+  <link name="base"/>
+  <joint name="stand" type="fixed"><parent link="base"/><child link="foot"/></joint>
+  <xacro:rod name="foot" length="0.10" radius="0.06" mass="3.0" material="dark"/>
+  <xacro:rod name="shoulder" length="${shoulder_height - 0.10}" radius="0.045" mass="1.0" material="accent"/>
+  <xacro:rod name="upper_arm" length="${arm_length}" radius="0.028" mass="0.8" material="dark"/>
+  <xacro:rod name="forearm" length="${arm_length}" radius="0.022" mass="0.5" material="dark"/>
+  <xacro:rod name="tool" length="${tool_length}" radius="0.012" mass="0.1" material="accent"/>
+
+  <xacro:hinge name="pan" parent="foot" child="shoulder" z="0.10" axis="0 0 1" lower="-2.8" upper="2.8"/>
+  <xacro:hinge name="lift" parent="shoulder" child="upper_arm" z="${shoulder_height - 0.10}" axis="0 1 0" lower="-1.6" upper="1.9"/>
+  <xacro:hinge name="elbow" parent="upper_arm" child="forearm" z="${arm_length}" axis="0 1 0" lower="0" upper="2.9"/>
+  <xacro:hinge name="wrist" parent="forearm" child="tool" z="${arm_length}" axis="0 1 0" lower="-1.0" upper="3.0"/>
+
+  <link name="tip"/>   <!-- where the suction cup touches the part -->
+  <joint name="tool_end" type="fixed"><parent link="tool"/><child link="tip"/><origin xyz="0 0 ${tool_length}"/></joint>
+
+  <!-- Only for Gazebo: the motors, driven by ros2_control -->
+  <xacro:if value="$(arg sim)">
+    <ros2_control name="arm" type="system">
+      <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+      <xacro:macro name="motor" params="name start">
+        <joint name="${name}">
+          <command_interface name="position"/>
+          <state_interface name="position"><param name="initial_value">${start}</param></state_interface>
+          <state_interface name="velocity"/>
+        </joint>
+      </xacro:macro>
+      <xacro:motor name="pan" start="0.0"/>
+      <xacro:motor name="lift" start="-0.10"/>
+      <xacro:motor name="elbow" start="1.95"/>
+      <xacro:motor name="wrist" start="1.29"/>
+    </ros2_control>
+    <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>$(find pick_sim)/config/controllers.yaml</parameters>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+</robot>

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(bringup NONE)
+project(bringup)
 
 find_package(ament_cmake REQUIRED)
 install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})

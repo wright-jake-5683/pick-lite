@@ -1,0 +1,8 @@
+line-length = 120
+exclude = ["build", "install", "log", ".pixi"]
+
+[lint]
+select = ["E", "F", "B", "I"]    # style, mistakes, likely bugs, order of imports
+
+[format]
+quote-style = "single"

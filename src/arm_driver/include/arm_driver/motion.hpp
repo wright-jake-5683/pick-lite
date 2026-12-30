@@ -4,7 +4,10 @@
 
 namespace arm_driver
 {
-struct Point { double x, y, z; };
+struct Point
+{
+  double x, y, z;
+};
 
 // Is the target inside the box that the arm may use? Meters, from the base.
 inline bool reachable(const Point & p)
@@ -17,7 +20,9 @@ inline Point step_toward(const Point & from, const Point & to, double max_step)
 {
   const double dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
   const double distance = std::sqrt(dx * dx + dy * dy + dz * dz);
-  if (distance <= max_step) {return to;}
+  if (distance <= max_step) {
+    return to;
+  }
   const double k = max_step / distance;
   return {from.x + k * dx, from.y + k * dy, from.z + k * dz};
 }

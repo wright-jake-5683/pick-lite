@@ -1,10 +1,11 @@
 """The pretend table: where the parts lie, and what a camera above it would see. No ROS in here."""
+
 import cv2
 import numpy as np
 
 WIDTH, HEIGHT = 640, 480
 PIXELS_PER_METER = 1000
-CENTER_X = 0.35    # meters in front of the arm's base: the middle of the picture
+CENTER_X = 0.35  # meters in front of the arm's base: the middle of the picture
 
 
 def new_parts(rng, count=3):

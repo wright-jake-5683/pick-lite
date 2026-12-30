@@ -1,0 +1,13 @@
+{
+  // VS Code offers these to everybody who opens the folder
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "charliermarsh.ruff",
+    "ms-vscode.cpptools",
+    "Ranch-Hand-Robotics.rde-ros-2",
+    "Ranch-Hand-Robotics.urdf-editor",
+    "redhat.vscode-yaml",
+    "redhat.vscode-xml"
+  ]
+}

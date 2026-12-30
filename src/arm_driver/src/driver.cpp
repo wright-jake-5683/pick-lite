@@ -24,16 +24,19 @@ public:
 
     pub_ = create_publisher<PoseStamped>("arm/pose", 10);
     sub_ = create_subscription<PoseStamped>(
-      "arm/command", 10, [this](const PoseStamped & msg) {on_command(msg);});
+      "arm/command", 10, [this](const PoseStamped & msg) { on_command(msg); });
     srv_ = create_service<SetBool>(
-      "arm/enable", [this](const SetBool::Request::SharedPtr req, SetBool::Response::SharedPtr res) {
+      "arm/enable",
+      [this](const SetBool::Request::SharedPtr req, SetBool::Response::SharedPtr res) {
         enabled_ = req->data;
-        if (!enabled_) {target_ = now_at_;}
+        if (!enabled_) {
+          target_ = now_at_;
+        }
         res->success = true;
         res->message = enabled_ ? "arm enabled" : "arm stopped";
         RCLCPP_INFO(get_logger(), "%s", res->message.c_str());
       });
-    timer_ = create_wall_timer(std::chrono::milliseconds(20), [this]() {move();});
+    timer_ = create_wall_timer(std::chrono::milliseconds(20), [this]() { move(); });
     RCLCPP_INFO(get_logger(), "pretend arm ready, disabled until /arm/enable is called");
   }
 
@@ -41,10 +44,13 @@ private:
   void on_command(const PoseStamped & msg)
   {
     const arm_driver::Point p{msg.pose.position.x, msg.pose.position.y, msg.pose.position.z};
-    if (!enabled_) {return;}
+    if (!enabled_) {
+      return;
+    }
     if (!arm_driver::reachable(p)) {
       RCLCPP_WARN_THROTTLE(
-        get_logger(), *get_clock(), 2000, "refused: (%.2f, %.2f, %.2f) is out of bounds", p.x, p.y, p.z);
+        get_logger(), *get_clock(), 2000, "refused: (%.2f, %.2f, %.2f) is out of bounds", p.x, p.y,
+        p.z);
       return;
     }
     target_ = p;
@@ -52,7 +58,8 @@ private:
 
   void move()
   {
-    now_at_ = arm_driver::step_toward(now_at_, target_, get_parameter("max_speed").as_double() * 0.02);
+    now_at_ =
+      arm_driver::step_toward(now_at_, target_, get_parameter("max_speed").as_double() * 0.02);
     PoseStamped msg;
     msg.header.stamp = now();
     msg.header.frame_id = "base";

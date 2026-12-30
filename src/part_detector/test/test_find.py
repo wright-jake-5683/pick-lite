@@ -1,7 +1,6 @@
 import cv2
 import numpy as np
 import pytest
-
 from part_detector.find import find_parts, to_meters
 
 
@@ -25,6 +24,8 @@ def test_a_speck_is_not_a_part():
     assert find_parts(table((200, 200), radius=3)) == []
 
 
-@pytest.mark.parametrize('pixel, meters', [((320, 240), (0.35, 0.0)), ((220, 240), (0.35, 0.10)), ((320, 140), (0.45, 0.0))])
+@pytest.mark.parametrize(
+    'pixel, meters', [((320, 240), (0.35, 0.0)), ((220, 240), (0.35, 0.10)), ((320, 140), (0.45, 0.0))]
+)
 def test_pixels_to_meters(pixel, meters):
     assert to_meters(*pixel) == pytest.approx(meters)

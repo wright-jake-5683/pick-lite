@@ -1,0 +1,6 @@
+# colcon reads this for each command given in this folder
+build:
+  symlink-install: true
+  cmake-args:
+    - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    - -DCMAKE_EXPORT_COMPILE_COMMANDS=ON    # tells the editor how each file is compiled

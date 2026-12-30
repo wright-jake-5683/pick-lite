@@ -1,4 +1,5 @@
 """Finding parts in a picture. No ROS in here, so it can be tested with a picture and nothing else."""
+
 import cv2
 import numpy as np
 
@@ -14,7 +15,7 @@ def find_parts(picture, threshold=120, min_area=200):
         if area < min_area:
             continue
         (u, v), _ = cv2.minEnclosingCircle(contour)
-        found.append((u, v, min(1.0, 4 * np.pi * area / around ** 2)))
+        found.append((u, v, min(1.0, 4 * np.pi * area / around**2)))
     return sorted(found, key=lambda p: -p[2])
 
 

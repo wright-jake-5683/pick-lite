@@ -17,9 +17,8 @@ jobs:
       - run: ./setup/ubuntu.sh ros-base
       - run: source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/check.sh
         shell: bash
-      - run: which pwsh; rm -rf build install log; source /opt/ros/jazzy/setup.bash && COLCON_EXTENSION_BLOCKLIST= ./setup/tell.sh ./setup/check.sh    # a trial, comes out again
+      - run: ./setup/simulation.sh && source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/sim.sh
         shell: bash
-        continue-on-error: true
 
   mac:
     runs-on: macos-15    # Apple chip
@@ -30,7 +29,11 @@ jobs:
         with:
           pixi-version: v0.87.0
           locked: true
+          environments: default sim
       - run: pixi run ./setup/tell.sh ./setup/check.sh
+      - run: pixi run -e sim ./setup/tell.sh ./setup/sim.sh sort
+      - run: pixi run -e sim ./setup/tell.sh ./setup/sim.sh pick
+        if: success() || failure()
 
   windows:
     runs-on: windows-2025
@@ -49,5 +52,6 @@ jobs:
       - run: uname -r && cat /proc/version && cp -r . ~/pick-lite    # onto the Linux side of the disk
       - run: cd ~/pick-lite && ./setup/ubuntu.sh ros-base
       - run: set +u && cd ~/pick-lite && source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/check.sh
+      - run: set +u && cd ~/pick-lite && ./setup/simulation.sh && source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/sim.sh
       - name: Can this kernel do CAN?
         run: zcat /proc/config.gz | grep -E 'CONFIG_(CAN|CAN_VCAN|USBIP_VHCI_HCD)[= ]' || true

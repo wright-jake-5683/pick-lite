@@ -9,6 +9,6 @@ setup(
         ('share/pick_policy', ['package.xml']),
     ],
     install_requires=['setuptools'],
-    extras_require={'test': ['pytest']},    # tells colcon to run test/ with pytest
-    entry_points={'console_scripts': ['policy = pick_policy.node:main']},
+    extras_require={'test': ['pytest']},  # tells colcon to run test/ with pytest
+    entry_points={'console_scripts': ['policy = pick_policy.node:main', 'sorter = pick_policy.sorter:main']},
 )

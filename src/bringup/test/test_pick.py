@@ -1,4 +1,5 @@
 """Starts everything and waits until the gripper stands above a part."""
+
 import math
 import time
 import unittest
@@ -16,11 +17,13 @@ from std_srvs.srv import SetBool
 
 def generate_test_description():
     start = get_package_share_directory('bringup') + '/launch/pick.launch.py'
-    return launch.LaunchDescription([
-        SetEnvironmentVariable('ROS_AUTOMATIC_DISCOVERY_RANGE', 'LOCALHOST'),
-        IncludeLaunchDescription(PythonLaunchDescriptionSource(start)),
-        launch_testing.actions.ReadyToTest(),
-    ])
+    return launch.LaunchDescription(
+        [
+            SetEnvironmentVariable('ROS_AUTOMATIC_DISCOVERY_RANGE', 'LOCALHOST'),
+            IncludeLaunchDescription(PythonLaunchDescriptionSource(start)),
+            launch_testing.actions.ReadyToTest(),
+        ]
+    )
 
 
 class TestPick(unittest.TestCase):
@@ -52,6 +55,7 @@ class TestPick(unittest.TestCase):
         def arrived():
             a, b = seen['at'], seen['goal']
             return math.dist((a.x, a.y, a.z), (b.x, b.y, b.z)) < 0.003
+
         self.wait_until(arrived, 15, 'the gripper to arrive')
 
 

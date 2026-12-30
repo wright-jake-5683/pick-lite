@@ -9,6 +9,6 @@ setup(
         ('share/wrist_camera', ['package.xml']),
     ],
     install_requires=['setuptools'],
-    extras_require={'test': ['pytest']},    # tells colcon to run test/ with pytest
+    extras_require={'test': ['pytest']},  # tells colcon to run test/ with pytest
     entry_points={'console_scripts': ['camera = wrist_camera.node:main']},
 )

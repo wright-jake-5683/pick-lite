@@ -1,0 +1,12 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 250
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    motors:
+      type: forward_command_controller/ForwardCommandController
+
+motors:
+  ros__parameters:
+    joints: [pan, lift, elbow, wrist]
+    interface_name: position

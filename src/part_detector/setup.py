@@ -9,6 +9,6 @@ setup(
         ('share/part_detector', ['package.xml']),
     ],
     install_requires=['setuptools'],
-    extras_require={'test': ['pytest']},    # tells colcon to run test/ with pytest
+    extras_require={'test': ['pytest']},  # tells colcon to run test/ with pytest
     entry_points={'console_scripts': ['detector = part_detector.node:main']},
 )
