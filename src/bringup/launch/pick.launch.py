@@ -11,11 +11,13 @@ from launch_ros.substitutions import FindPackageShare
 
 def generate_launch_description():
     robot, world, camera = (LaunchConfiguration(name) for name in ('robot', 'world', 'camera'))
+    model = {'model': LaunchConfiguration('model')}
     settings = PathJoinSubstitution([FindPackageShare('bringup'), 'config', [robot, '.yaml']])
     gazebo = PathJoinSubstitution([FindPackageShare('pick_sim'), 'launch', 'gazebo.launch.py'])
 
-    def node(package, executable, **more):
-        return Node(package=package, executable=executable, parameters=[settings], output='screen', **more)
+    def node(package, executable, *more_settings, **more):
+        settings_all = [settings, *more_settings]
+        return Node(package=package, executable=executable, parameters=settings_all, output='screen', **more)
 
     return LaunchDescription(
         [
@@ -27,7 +29,8 @@ def generate_launch_description():
                 description='false when a bag or a real camera is used',
             ),
             node('wrist_camera', 'camera', condition=IfCondition(camera)),
-            node('part_detector', 'detector'),
+            DeclareLaunchArgument('model', default_value='', description='ONNX file for the detector; empty: the rule'),
+            node('part_detector', 'detector', model),
             node('pick_policy', 'policy'),
             node('arm_driver', 'driver', condition=IfCondition(EqualsSubstitution(world, 'none'))),
             IncludeLaunchDescription(

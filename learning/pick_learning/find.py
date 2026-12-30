@@ -1,21 +1,12 @@
-"""From the map back to pixels, and counting what's right. Only NumPy, so it also runs next to ROS."""
+"""Counting what's right. Turning the map into pixels happens in the same file the robot uses."""
+
+import sys
+from pathlib import Path
 
 import numpy as np
 
-STEP = 8
-
-
-def peaks(heat, threshold=0.5):
-    """(u, v, score) of every cell that's above the threshold and the brightest around it."""
-    heat = heat + np.arange(heat.size).reshape(heat.shape) * 1e-7  # no two cells are ever equally bright
-    padded = np.pad(heat, 1, constant_values=-1)
-    around = np.max([np.roll(padded, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)], axis=0)[1:-1, 1:-1]
-    found = []
-    for r, c in np.argwhere((heat >= around) & (heat > threshold)):
-        window = padded[r : r + 3, c : c + 3].clip(0)
-        dv, du = (window * np.mgrid[-1:2, -1:2]).sum((1, 2)) / window.sum()  # between the cells
-        found.append(((c + 0.5 + du) * STEP, (r + 0.5 + dv) * STEP, float(heat[r, c])))
-    return found
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'src' / 'part_detector'))  # needs no ROS
+from part_detector.learned import peaks  # noqa: E402, F401
 
 
 def compare(found, centers, limit=8.0):

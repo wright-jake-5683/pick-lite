@@ -84,3 +84,22 @@ jobs:
       - run: ../setup/tell.sh uv run --extra cpu python -m pick_learning.train overfit=true epochs=40 batch=8 workers=0
       - run: ../setup/tell.sh uv run --extra cpu python -m pick_learning.train name=trial pictures=64 epochs=2 hydra.run.dir=runs/trial
       - run: ../setup/tell.sh uv run --extra cpu python -m pick_learning.export runs/trial/best.pt
+
+  policies:    # demonstrations, training and trial of the small policy
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: policies
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - run: uv sync --locked --extra cpu
+      - run: ../setup/tell.sh uv run --extra cpu record.py
+      - run: ../setup/tell.sh ./train.sh outputs/first
+      - run: uv run --extra cpu run.py outputs/first/checkpoints/last/pretrained_model | tee /tmp/result.txt && echo "::notice::$(tail -1 /tmp/result.txt)"

@@ -1,0 +1,45 @@
+[project]
+name = "pick-policies"
+version = "0.1.0"
+description = "Records demonstrations in MuJoCo and trains a small policy on them, with LeRobot."
+requires-python = "==3.12.*"
+dependencies = [
+  "lerobot[training]==0.7.1",
+  "mujoco>=3.3",
+  "opencv-python-headless>=4.10",
+  "torch==2.14.1",
+  "torchcodec",
+  "torchvision",
+]
+
+[project.optional-dependencies]
+cpu = ["torch", "torchcodec", "torchvision"]     # no graphics card, or a Mac: its GPU is included there
+cu130 = ["torch", "torchcodec", "torchvision"]   # an NVIDIA card
+
+[tool.uv]
+conflicts = [[{extra = "cpu"}, {extra = "cu130"}]]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+# All three from the same place, otherwise they don't fit together ("operator torchvision::nms does not exist")
+[tool.uv.sources]
+torch = [
+  {index = "pytorch-cpu", extra = "cpu", marker = "sys_platform == 'linux'"},
+  {index = "pytorch-cu130", extra = "cu130", marker = "sys_platform == 'linux'"},
+]
+torchvision = [
+  {index = "pytorch-cpu", extra = "cpu", marker = "sys_platform == 'linux'"},
+  {index = "pytorch-cu130", extra = "cu130", marker = "sys_platform == 'linux'"},
+]
+torchcodec = [
+  {index = "pytorch-cpu", extra = "cpu", marker = "sys_platform == 'linux'"},
+  {index = "pytorch-cu130", extra = "cu130", marker = "sys_platform == 'linux'"},
+]

@@ -8,6 +8,7 @@ from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
 
 from part_detector.find import find_parts, to_meters
+from part_detector.learned import Model
 from pick_interfaces.msg import Part, Parts
 
 
@@ -15,16 +16,23 @@ class Detector(Node):
     def __init__(self):
         super().__init__('part_detector')
         self.declare_parameter('threshold', 120)
+        file = self.declare_parameter('model', '').value  # an ONNX file; empty: the rule from find.py
+        self.model = Model(file) if file else None
+        self.get_logger().info(f'looking for parts with {file or "the rule"}')
         self.bridge = CvBridge()
         self.pub = self.create_publisher(Parts, 'parts', 10)
         self.create_subscription(Image, 'wrist/image', self.on_image, qos_profile_sensor_data)
 
+    def find(self, msg):
+        if self.model:
+            return self.model.find_parts(self.bridge.imgmsg_to_cv2(msg, 'mono8'))
+        return find_parts(self.bridge.imgmsg_to_cv2(msg, 'bgr8'), self.get_parameter('threshold').value)
+
     def on_image(self, msg):
-        picture = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
         out = Parts()
         out.header.stamp = msg.header.stamp  # the time of the picture, not of the calculation
         out.header.frame_id = 'base'
-        for u, v, score in find_parts(picture, self.get_parameter('threshold').value):
+        for u, v, score in self.find(msg):
             x, y = to_meters(u, v)
             out.parts.append(Part(x=x, y=y, score=score))
         self.pub.publish(out)
