@@ -10,11 +10,16 @@ jobs:
   ubuntu:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:    # GitHub's Ubuntu has PowerShell on it, and then colcon looks for settings that ROS only writes for bash
+      COLCON_EXTENSION_BLOCKLIST: colcon_core.shell.powershell
     steps:
       - uses: actions/checkout@v7
       - run: ./setup/ubuntu.sh ros-base
       - run: source /opt/ros/jazzy/setup.bash && ./setup/tell.sh ./setup/check.sh
         shell: bash
+      - run: which pwsh; rm -rf build install log; source /opt/ros/jazzy/setup.bash && COLCON_EXTENSION_BLOCKLIST= ./setup/tell.sh ./setup/check.sh    # a trial, comes out again
+        shell: bash
+        continue-on-error: true
 
   mac:
     runs-on: macos-15    # Apple chip

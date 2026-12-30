@@ -35,6 +35,9 @@ def main():
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    except Exception:
+        if rclpy.ok():    # while ROS shuts down, a last message may fail; that's no fault
+            raise
     finally:
         node.destroy_node()
         rclpy.try_shutdown()
